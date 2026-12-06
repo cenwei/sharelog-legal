@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — sharelog-imgviewer</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0 auto; padding: 3rem 1.25rem 5rem; max-width: 44rem;
+    font: 16px/1.7 -apple-system, "Segoe UI", "Noto Sans SC", system-ui, sans-serif;
+    color: #1a1a1a; background: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e6e6e6; background: #141414; }
+    code { background: #262626; }
+    th { background: #1f1f1f; }
+    .meta { color: #9a9a9a; }
+  }
+  h1 { font-size: 1.6rem; letter-spacing: -.01em; margin: 0 0 .35rem; }
+  h2 { font-size: 1.15rem; margin: 2.4rem 0 .7rem; padding-top: .6rem; border-top: 1px solid rgba(128,128,128,.25); }
+  h2:first-of-type { border-top: 0; }
+  .meta { font-size: .875rem; color: #666; margin-bottom: 2rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .94rem; }
+  th, td { border: 1px solid rgba(128,128,128,.3); padding: .5rem .65rem; text-align: left; vertical-align: top; }
+  th { background: #f5f5f5; font-weight: 600; }
+  code { background: #f0f0f0; padding: .1em .35em; border-radius: 3px; font-size: .92em; }
+  blockquote { margin: 1.2rem 0; padding: .2rem 0 .2rem 1rem; border-left: 3px solid rgba(128,128,128,.4); color: inherit; }
+  footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid rgba(128,128,128,.25); font-size: .82rem; color: #666; }
+  a { color: #0b5fff; }
+  @media (prefers-color-scheme: dark) { a { color: #6ea8ff; } }
+</style>
+</head>
+<body>
+
+<h1>Privacy Policy — Biometric Data Handling</h1>
+<p class="meta">
+  Version <code>privacy-2026-12</code> · Effective 2026-12-06 · Applies to sharelog-imgviewer (desktop)
+</p>
+
+<p>This policy is published at this public URL so that it is available to any person
+before purchase or installation, as required by 740 ILCS 14/15(a).</p>
+
+<h2>1. What this software does with your photos</h2>
+<p>sharelog-imgviewer reads photos from folders you point it at, and builds a local
+index so you can search and browse them. Everything in this section happens on
+your own computer.</p>
+
+<table>
+  <tr><th>Processing</th><th>Output</th><th>Leaves the device</th></tr>
+  <tr><td>Thumbnail generation</td><td>small preview images</td><td>No</td></tr>
+  <tr><td>Scene / object / OCR tagging</td><td>text labels</td><td>No</td></tr>
+  <tr><td>Face detection</td><td>bounding box coordinates</td><td>No</td></tr>
+  <tr><td>Face embedding (optional)</td><td>512-dimension float vector</td><td><strong>No</strong></td></tr>
+</table>
+
+<p><strong>A photograph is not a biometric identifier.</strong> Under 740 ILCS 14/10,
+biometric identifiers explicitly exclude photographs. The only step that produces a
+biometric identifier is <em>face embedding</em> — the conversion of a face region into
+a numeric vector. That step is what the rest of this policy governs.</p>
+
+<h2>2. Face data: what is created and where it lives</h2>
+<p>Face embedding is <strong>off by default</strong> and requires explicit opt-in.</p>
+<ul>
+  <li>Vectors are stored in <code>faces.db</code> on your device, encrypted with AES-256-GCM.</li>
+  <li>The encryption key is held by your operating system's credential store
+      (DPAPI on Windows, Keychain on macOS, Secret Service on Linux). It is not written
+      to disk by this software, not included in the installer, and never logged.</li>
+  <li><strong><code>faces.db</code> is never synchronised, backed up to a remote service,
+      or included in any node of the media library.</strong> It cannot be moved into a
+      library node; the application refuses to start the face feature if it detects such
+      a configuration.</li>
+</ul>
+
+<h2>3. Retention period and destruction</h2>
+<p><strong>Retention period: the earlier of (a) the moment you withdraw consent for that
+person, or (b) three years after that person's last appearance in a processed photo.</strong></p>
+<p>Destruction is performed as follows:</p>
+<ol>
+  <li>The consent record for that person is deleted.</li>
+  <li>The per-record nonce is deleted with it.</li>
+  <li>The encryption key for that person's templates becomes permanently underivable —
+      the remaining ciphertext is unrecoverable random data.</li>
+  <li>In-memory derived keys are zeroed immediately after use.</li>
+</ol>
+<p>You may also trigger immediate destruction at any time via
+<em>Settings → People → Remove this person</em>, or disable the entire feature via
+<em>Settings → People → Turn off</em>, which deletes <code>faces.db</code> including its backups.</p>
+
+<h2>4. What this software never does</h2>
+<p>Each statement below corresponds to an absence in the code, not a setting that is
+turned off:</p>
+<table>
+  <tr><th>Never</th><th>Verification</th></tr>
+  <tr><td>Uploads photos, thumbnails, or face vectors</td><td>No network client type is referenced by the face module</td></tr>
+  <tr><td>Sends usage statistics or telemetry</td><td>No telemetry code exists in the build</td></tr>
+  <tr><td>Uploads crash dumps or diagnostic data</td><td>Crash handler writes to local disk only</td></tr>
+  <tr><td>Connects to a remote service for face processing</td><td>All inference runs locally (CUDA or CPU)</td></tr>
+  <tr><td>Sells, leases, or trades biometric data</td><td>No such code path exists</td></tr>
+</table>
+
+<blockquote>
+  <strong>The only outbound network traffic this software makes is license activation,
+  which transmits exactly two values: your product key and a hash of this device.</strong>
+  No photo, no filename, no face vector, no usage count, and no feature flag is included
+  in that request.
+</blockquote>
+
+<h2>5. Your rights</h2>
+<ul>
+  <li><strong>Withdraw at any time.</strong> Removing a person deletes their templates within
+      24 hours. Turning off the feature deletes everything immediately.</li>
+  <li><strong>Inspect.</strong> <em>Settings → People → Export consent record</em> produces a
+      signed copy of your own consent record.</li>
+  <li><strong>No account is required.</strong> There is no user account, no cloud profile,
+      and no server-side copy of anything described in this policy.</li>
+</ul>
+
+<h2>6. Children</h2>
+<p>A person under 18 may be enrolled only by a parent or legal guardian, recorded as
+<code>basis = 'guardian'</code>. On reaching 18, the record enters a pending state and
+requires the person's own confirmation; if not confirmed within 30 days, the templates
+are de-identified (retained as an anonymous cluster with no name association).</p>
+
+<h2>7. Where the data is</h2>
+<p>This software holds no biometric data on any server operated by the manufacturer.
+There is no upload path, no synchronisation path, and no backup path to the
+manufacturer by design. If a vulnerability is identified that could compromise a local
+<code>faces.db</code>, the manufacturer will publish an advisory at this URL.</p>
+<p>If you believe your local data has been compromised, contact us at the address below.</p>
+
+<h2>8. Contact</h2>
+<ul>
+  <li>Privacy contact: <a href="mailto:legal@example.com">legal@example.com</a></li>
+  <li>Policy version: <code>privacy-2026-12</code></li>
+  <li>Canonical URL: <code>https://store.sharelog.org/privacy</code></li>
+  <li>Source document and hash: <code>docs/PRIVACY.md</code>, SHA-256
+      <code>e5944842e0e755ea98a0fc4b648e7cdce6c5b985860ce06f965b6fce37b3009a</code></li>
+</ul>
+
+<h2>中文对照（仅供参考，以英文为准）</h2>
+<p>本软件只在你自己的电脑上处理照片。人脸向量存在本机 <code>faces.db</code>，用系统密钥库
+保管的密钥加密，<strong>从不上传、从不同步、从不进入媒体库节点的任何位置</strong>。</p>
+<p>保留期限取「你撤回授权」与「该人最后一次出现满三年」两者中较早的一个。撤回后，
+授权记录与随机数一并删除，加密密钥随之永久无法重新推导，残留密文成为不可恢复的
+随机数据。</p>
+<p>本软件唯一的外网请求是授权激活，只发送产品密钥与本机哈希，不含照片、文件名、
+人脸向量、使用次数或功能开关状态。</p>
+<p>18 岁以下须由监护人代为确认；满 18 岁后需本人重新确认，30 天内未确认则降级为
+不含姓名的匿名簇。</p>
+
+<footer>
+  sharelog-imgviewer · privacy-2026-12 · This page mirrors <code>docs/PRIVACY.md</code>
+  in the source tree. Where the two differ, the English text on this page controls.
+</footer>
+
+</body>
+</html>
